@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Code Analyzer</title>
+
+<style>
+
+/* ---------- THEME VARIABLES ---------- */
+
+:root{
+--bg:#f4f6f9;
+--text:#222;
+--card:#ffffff;
+--border:#ccc;
+--primary:#2c7be5;
+--metric:#eef3ff;
+--step:#e7f3ff;
+}
+
+body.dark{
+--bg:#121212;
+--text:#e4e4e4;
+--card:#1e1e1e;
+--border:#444;
+--primary:#4dabf7;
+--metric:#2a2f3a;
+--step:#1b2735;
+}
+
+/* ---------- GENERAL ---------- */
+
+body{
+font-family: Arial;
+background:var(--bg);
+color:var(--text);
+margin:0;
+transition:0.3s;
+}
+
+.container{
+width:85%;
+margin:auto;
+padding:30px;
+}
+
+h1{
+text-align:center;
+}
+
+/* ---------- DARK MODE BUTTON ---------- */
+
+.theme-btn{
+position:absolute;
+right:30px;
+top:20px;
+background:var(--primary);
+border:none;
+color:white;
+padding:10px 15px;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* ---------- CARDS ---------- */
+
+.card{
+background:var(--card);
+padding:20px;
+margin-top:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* ---------- TEXT AREA ---------- */
+
+textarea{
+width:100%;
+height:250px;
+padding:15px;
+font-family:monospace;
+font-size:14px;
+border-radius:8px;
+border:1px solid var(--border);
+background:var(--card);
+color:var(--text);
+}
+
+/* ---------- BUTTON ---------- */
+
+button{
+margin-top:15px;
+padding:12px 20px;
+background:var(--primary);
+color:white;
+border:none;
+border-radius:6px;
+font-size:16px;
+cursor:pointer;
+}
+
+/* ---------- SUMMARY GRID ---------- */
+
+.summary-grid{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:15px;
+margin-top:15px;
+}
+
+.metric{
+background:var(--metric);
+padding:15px;
+text-align:center;
+border-radius:8px;
+font-weight:bold;
+}
+
+.metric span{
+display:block;
+font-size:20px;
+color:var(--primary);
+}
+
+/* ---------- ERROR ---------- */
+
+.error{
+background:#ffe5e5;
+border-left:6px solid red;
+padding:15px;
+}
+
+/* ---------- BUG ---------- */
+
+.bug{
+background:#fff4cc;
+border-left:6px solid orange;
+padding:15px;
+}
+
+/* ---------- STEP BLOCK ---------- */
+
+.step{
+background:var(--step);
+border-left:6px solid var(--primary);
+padding:10px;
+margin:6px 0;
+border-radius:5px;
+font-family:monospace;
+}
+
+</style>
+</head>
+
+<body>
+
+<button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+<div class="container">
+
+<h1>Python Code Analyzer</h1>
+
+<!-- CODE INPUT -->
+
+<div class="card">
+
+<h2>Enter Python Code</h2>
+
+<form action="/analyze" method="POST" enctype="multipart/form-data">
+
+<textarea name="code" placeholder="Paste your Python code here..."></textarea>
+
+<br><br>
+
+<label>Upload Python File:</label>
+<input type="file" name="file">
+
+<br>
+
+<button type="submit">Analyze Code</button>
+
+</form>
+
+</div>
+
+
+{% if result %}
+
+<!-- SUMMARY -->
+
+<div class="card">
+
+<h2>Code Summary</h2>
+
+<div class="summary-grid">
+
+<div class="metric">
+Lines
+<span>{{result.lines}}</span>
+</div>
+
+<div class="metric">
+Functions
+<span>{{result.functions}}</span>
+</div>
+
+<div class="metric">
+Loops
+<span>{{result.loops}}</span>
+</div>
+
+<div class="metric">
+Variables
+<span>{{result.variables}}</span>
+</div>
+
+<div class="metric">
+Conditions
+<span>{{result.conditions}}</span>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ERROR -->
+
+{% if result.error_message %}
+
+<div class="card error">
+
+<h2>Error Detected</h2>
+
+<p><b>Error:</b> {{result.error_message}}</p>
+<p><b>Line:</b> {{result.error_line}}</p>
+
+</div>
+
+{% endif %}
+
+
+<!-- BUGS -->
+
+{% if result.bugs %}
+
+<div class="card bug">
+
+<h2>Possible Bugs</h2>
+
+<ul>
+
+{% for bug in result.bugs %}
+<li>{{bug}}</li>
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endif %}
+
+
+<!-- STEP ANALYSIS -->
+
+<div class="card">
+
+<h2>Step-by-Step Analysis</h2>
+
+{% for step in result.steps %}
+<div class="step">{{step}}</div>
+{% endfor %}
+
+</div>
+
+
+<!-- SUGGESTIONS -->
+
+<div class="card">
+
+<h2>Suggestions</h2>
+
+<ul>
+
+{% for s in result.suggestions %}
+<li>{{s}}</li>
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<script>
+
+/* DARK MODE TOGGLE */
+
+function toggleTheme(){
+
+document.body.classList.toggle("dark")
+
+if(document.body.classList.contains("dark")){
+localStorage.setItem("theme","dark")
+}else{
+localStorage.setItem("theme","light")
+}
+
+}
+
+/* SAVE USER THEME */
+
+if(localStorage.getItem("theme") === "dark"){
+document.body.classList.add("dark")
+}
+
+</script>
+
+</body>
+</html>
